@@ -1,0 +1,10 @@
+.git
+logs
+k8s
+docs
+scripts
+*.md
+**/__pycache__
+.venv
+*.env
+.env

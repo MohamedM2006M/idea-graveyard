@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Idea Graveyard{% endblock %} · مقبرة الأفكار</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪦</text></svg>">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="{{ url_for('index') }}">
+      <span class="brand-icon" aria-hidden="true">⚰️</span>
+      <span>Idea Graveyard</span>
+      <span class="brand-dash">—</span>
+      <span class="brand-ar" lang="ar" dir="rtl">مقبرة الأفكار</span>
+    </a>
+    <p class="tagline">Where good ideas go to rest.</p>
+  </header>
+
+  <main class="container">
+    {% with messages = get_flashed_messages() %}
+      {% for message in messages %}
+        <p class="flash">{{ message }}</p>
+      {% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    Served by: <strong>{{ served_by }}</strong>
+    <span class="sep">·</span> Runtime: <strong>{{ runtime }}</strong>
+    <span class="sep">·</span> DB: <strong>{{ db_addr }}</strong>
+    {% if db_ok %}<span class="db-ok" title="database connected">✓</span>{% else %}<span class="db-bad" title="database unreachable">✗</span>{% endif %}
+  </footer>
+</body>
+</html>

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Edit “{{ idea.title }}”{% endblock %}
+{% block content %}
+
+<section class="panel edit">
+  <p class="back"><a class="link" href="{{ url_for('index') }}#idea-{{ idea.id }}">← Back to the graveyard</a></p>
+  <div class="tomb-rip">R.I.P.</div>
+  <h2 class="tomb-title">{{ idea.title }}</h2>
+  <p class="tomb-meta">buried by {{ idea.buried_by }} · {{ idea.buried_at.strftime('%d %b %Y') }} · 🕯️ {{ idea.rip_count }}</p>
+
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" action="{{ url_for('edit', idea_id=idea.id) }}">
+    <label>Cause of death
+      <input name="cause_of_death" maxlength="200" required value="{{ form.cause_of_death or '' }}">
+    </label>
+    <label>Epitaph <span class="optional">(optional)</span>
+      <textarea name="epitaph" maxlength="500" rows="3">{{ form.epitaph or '' }}</textarea>
+    </label>
+    <label>Category
+      <select name="category">
+        {% for c in categories %}
+          <option value="{{ c }}" {% if form.category == c %}selected{% endif %}>{{ c }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <div class="filter-actions">
+      <button class="btn btn-primary" type="submit">Re-engrave</button>
+      <a class="link" href="{{ url_for('index') }}#idea-{{ idea.id }}">Cancel</a>
+    </div>
+  </form>
+</section>
+
+{% endblock %}

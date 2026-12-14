@@ -1,0 +1,48 @@
+name: idea-graveyard
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${DB_NAME:-graveyard}
+      POSTGRES_USER: ${DB_USER:-graveyard}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-rip123}
+    volumes:
+      - graveyard-data:/var/lib/postgresql/data
+    networks:
+      - graveyard-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  app:
+    build: .
+    image: idea-graveyard-app:1.0
+    ports:
+      - "5000:5000"
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: ${DB_NAME:-graveyard}
+      DB_USER: ${DB_USER:-graveyard}
+      DB_PASSWORD: ${DB_PASSWORD:-rip123}
+      SEED_DEMO: "true"
+      RUNTIME: docker-compose
+    volumes:
+      - ./logs:/app/logs
+    networks:
+      - graveyard-net
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  graveyard-data:
+
+networks:
+  graveyard-net:
+    driver: bridge

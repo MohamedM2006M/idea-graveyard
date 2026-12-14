@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section class="stats" aria-label="Graveyard statistics">
+  <div class="stat">
+    <span class="stat-value">{{ stats.buried }}</span>
+    <span class="stat-label">ideas buried</span>
+  </div>
+  <div class="stat">
+    <span class="stat-value">🕯️ {{ stats.rips }}</span>
+    <span class="stat-label">respects paid</span>
+  </div>
+  <div class="stat stat-wide">
+    {% if stats.most_mourned %}
+      <a class="stat-value stat-title" href="#idea-{{ stats.most_mourned.id }}">{{ stats.most_mourned.title }}</a>
+      <span class="stat-label">most mourned · {{ stats.most_mourned.rip_count }} RIPs</span>
+    {% else %}
+      <span class="stat-value stat-title">Nobody yet</span>
+      <span class="stat-label">most mourned</span>
+    {% endif %}
+  </div>
+</section>
+
+<div class="layout">
+  <section class="panel bury" aria-labelledby="bury-heading">
+    <h2 id="bury-heading">⚰️ Bury an idea</h2>
+    {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+    <form method="post" action="{{ url_for('bury') }}">
+      <label>Title
+        <input name="title" maxlength="120" required value="{{ form.title or '' }}" placeholder="Uber for camels">
+      </label>
+      <label>Cause of death
+        <input name="cause_of_death" maxlength="200" required value="{{ form.cause_of_death or '' }}" placeholder="No camels">
+      </label>
+      <label>Epitaph <span class="optional">(optional)</span>
+        <textarea name="epitaph" maxlength="500" rows="2" placeholder="It was too beautiful for this world">{{ form.epitaph or '' }}</textarea>
+      </label>
+      <div class="row">
+        <label>Category
+          <select name="category">
+            {% for c in categories %}
+              <option value="{{ c }}" {% if (form.category or 'Other') == c %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>Buried by
+          <input name="buried_by" maxlength="60" value="{{ form.buried_by or '' }}" placeholder="Anonymous">
+        </label>
+      </div>
+      <button class="btn btn-primary" type="submit">Bury it</button>
+    </form>
+  </section>
+
+  <section class="panel filters" aria-labelledby="filter-heading">
+    <h2 id="filter-heading">🔎 Visit the graves</h2>
+    <form method="get" action="{{ url_for('index') }}">
+      <label>Search by title
+        <input type="search" name="q" value="{{ filters.q }}" placeholder="camels…">
+      </label>
+      <div class="row">
+        <label>Category
+          <select name="category">
+            <option value="">All</option>
+            {% for c in categories %}
+              <option value="{{ c }}" {% if filters.category == c %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>Sort
+          <select name="sort">
+            <option value="newest" {% if filters.sort == 'newest' %}selected{% endif %}>Newest first</option>
+            <option value="mourned" {% if filters.sort == 'mourned' %}selected{% endif %}>Most mourned</option>
+          </select>
+        </label>
+      </div>
+      <div class="filter-actions">
+        <button class="btn" type="submit">Apply</button>
+        {% if filtered or filters.sort != 'newest' %}<a class="link" href="{{ url_for('index') }}">Clear</a>{% endif %}
+      </div>
+    </form>
+  </section>
+</div>
+
+<section aria-label="Tombstones">
+  <p class="count">
+    {% if filtered %}{{ ideas|length }} of {{ stats.buried }} graves match{% else %}{{ ideas|length }} graves{% endif %}
+  </p>
+
+  {% if ideas %}
+  <div class="grid">
+    {% for idea in ideas %}
+    <article class="tomb" id="idea-{{ idea.id }}">
+      <div class="tomb-rip">R.I.P.</div>
+      <h3 class="tomb-title">{{ idea.title }}</h3>
+      <p class="tomb-cause"><span>Cause of death</span>{{ idea.cause_of_death }}</p>
+      {% if idea.epitaph %}<p class="tomb-epitaph">“{{ idea.epitaph }}”</p>{% endif %}
+      <span class="chip chip-{{ idea.category|lower|replace(' ', '-') }}">{{ idea.category }}</span>
+      <p class="tomb-meta">buried by {{ idea.buried_by }} · {{ idea.buried_at.strftime('%d %b %Y') }}</p>
+      <div class="tomb-actions">
+        <form method="post" action="{{ url_for('rip', idea_id=idea.id) }}">
+          <button class="btn-rip" type="submit" title="الله يرحمها: pay your respects">
+            <span class="candle" aria-hidden="true">🕯️</span> RIP <span class="rip-count">{{ idea.rip_count }}</span>
+          </button>
+        </form>
+        <a class="link" href="{{ url_for('edit', idea_id=idea.id) }}">Edit</a>
+        <form method="post" action="{{ url_for('exhume', idea_id=idea.id) }}"
+              data-confirm="Exhume “{{ idea.title }}”? It will be gone for good."
+              onsubmit="return confirm(this.dataset.confirm);">
+          <button class="link link-danger" type="submit">Exhume</button>
+        </form>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+    <div class="panel empty">
+      {% if filtered %}
+        <p>No graves match. <a class="link" href="{{ url_for('index') }}">Show all</a></p>
+      {% else %}
+        <p>The ground is fresh. Be the first to bury an idea.</p>
+      {% endif %}
+    </div>
+  {% endif %}
+</section>
+
+{% endblock %}
